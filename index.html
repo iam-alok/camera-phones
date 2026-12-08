@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Specs Comparison</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #8b93a7;
+    --accent: #5b8cff;
+    --diff: rgba(91, 140, 255, 0.14);
+    --missing: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 { font-size: 17px; margin: 0; }
+  .actions { display: flex; gap: 8px; }
+  button {
+    background: var(--accent); color: #fff; border: 0;
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+  .wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background: var(--panel);
+  }
+  table { border-collapse: separate; border-spacing: 0; }
+  th, td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    min-width: 180px;
+    max-width: 240px;
+  }
+  thead th {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--panel-2);
+    vertical-align: middle;
+  }
+  thead th.corner { left: 0; z-index: 30; min-width: 190px; color: var(--muted); }
+  tbody th {
+    position: sticky; left: 0; z-index: 5;
+    background: var(--panel);
+    min-width: 190px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  tr.section th {
+    background: #0c0e12;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 12px;
+    position: sticky; left: 0;
+  }
+  tr.section td { background: #0c0e12; }
+  td.missing { color: var(--missing); font-style: italic; }
+  tr.diff td { background: var(--diff); }
+  tr.diff th { background: #1b2233; }
+
+  .phone-head { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .phone-head label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--muted); }
+  .phone-head input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .pic {
+    width: 96px; height: 96px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pic-fallback {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 8px; text-align: center; font-size: 22px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--panel-2), #30394b);
+  }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px; color: #fff;
+  }
+  .phone-name { font-size: 14px; font-weight: 700; }
+  .src a { color: var(--accent); font-size: 12px; }
+  .src .pending { color: var(--missing); font-size: 12px; font-style: italic; }
+  .empty-msg { padding: 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Phone Specs Comparison</h1>
+  <div class="actions">
+    <button id="compareBtn">Compare</button>
+    <button id="showAllBtn" class="secondary">Show all</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <table id="specTable">
+    <thead><tr id="headRow"></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+</div>
+
+<script>
+  const NP = "Not provided";
+
+  // img: image URL (leave "" if not found). link: source page for the image or phone.
+  const phones = [
+    {
+      name: "Realme GT 7", price: "", color: "#f59e0b", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQocW-aVc83gnMpxVXTLUiRDTSsyWUO_zKD2YoTeDTMOA&s=10", link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQocW-aVc83gnMpxVXTLUiRDTSsyWUO_zKD2YoTeDTMOA&s=10",
+      specs: {
+        mainCam: "50MP, IMX906",
+        teleCam: "50MP, Samsung JN5 (telephoto)",
+        ultraCam: "8MP wide",
+        selfieCam: "32MP, Sony IMX615",
+        display: "120Hz refresh rate",
+        chipset: "MediaTek Dimensity 9400e",
+        ram: "LPDDR5X",
+        storage: "UFS 4.0",
+        battery: "7000mAh",
+        charger: "120W (box mein)",
+        antutu: "2.1 million",
+      }
+    },
+    {
+      name: "Realme GT 7-T", price: "", color: "#f97316", img: "https://rukminim3.flixcart.com/image/480/640/xif0q/mobile/r/3/n/-resized-original-imahfsgmmvhyfr8z.jpeg?q=20", link: "https://rukminim3.flixcart.com/image/480/640/xif0q/mobile/r/3/n/-resized-original-imahfsgmmvhyfr8z.jpeg?q=20",
+      specs: {
+        mainCam: "50MP Sony IMX896, OIS",
+        ultraCam: "8MP ultrawide",
+        selfieCam: "32MP Sony IMX615",
+        video: "Main camera: 4K at 60fps",
+        chipset: "MediaTek Dimensity 8400 Max",
+        ram: "LPDDR5X",
+        storage: "UFS 4.0",
+        battery: "7000mAh",
+        charger: "120W",
+      }
+    },
+    {
+      name: "Vivo V70 Elite", price: "", color: "#8b5cf6", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Cm04MtenhrPMTpJ43dIR9aQwliImpoOGFcQ9XAhLCQ&s", link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Cm04MtenhrPMTpJ43dIR9aQwliImpoOGFcQ9XAhLCQ&s",
+      specs: {
+        mainCam: "50MP ZEISS OIS, Sony LYT-700V, 1/1.56\", f/1.88",
+        teleCam: "50MP ZEISS, Sony IMX882, 3x optical, up to 100x zoom",
+        ultraCam: "8MP ZEISS",
+        display: "6.59\"",
+        chipset: "Snapdragon 8s Gen 3",
+        battery: "6500mAh",
+      }
+    },
+    {
+      name: "Vivo X200 FE", price: "", color: "#06b6d4", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCrkDOM9_K82s-lxXMpzNGTol_vE_D9LkTn0BH4aU35w&s=10", link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCrkDOM9_K82s-lxXMpzNGTol_vE_D9LkTn0BH4aU35w&s=10",
+      specs: {
+        mainCam: "50MP",
+        teleCam: "50MP",
+        ultraCam: "50MP",
+        selfieCam: "32MP",
+        battery: "6200mAh",
+        sensorCodes: "921 / 882 / JN1 (Samsung), order confirm nahi hai",
+      }
+    },
+    {
+      name: "Vivo T4 Pro", price: "30,000", color: "#10b981", img: "", link: "",
+      specs: {
+        mainCam: "50MP",
+        teleCam: "50MP",
+        chipset: "Snapdragon 7s Gen 4",
+        sensorCodes: "882, 882",
+      }
+    },
+    {
+      name: "Vivo T5 Pro", price: "35,000", color: "#ec4899", img: "", link: "",
+      specs: {
+        mainCam: "50MP",
+        teleCam: "2MP",
+        ultraCam: "Nahi hai (no ultrawide)",
+        chipset: "Snapdragon 7s Gen 4",
+      }
+    },
+    {
+      name: "Vivo X200-T", price: "", color: "#f43f5e", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSW2o5S_YtOxOT7G74J3_1OcrVdJ6nveGFrdR_iZYBJEQ&s=10", link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSW2o5S_YtOxOT7G74J3_1OcrVdJ6nveGFrdR_iZYBJEQ&s=10",
+      specs: {
+        mainCam: "50MP, Sony IMX921, OIS",
+        teleCam: "50MP, IMX882, 3x periscope, OIS",
+        ultraCam: "50MP, Samsung JN1",
+      }
+    },
+    {
+      name: "Vivo X300", price: "", color: "#3b82f6",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsgEnu9-qP0f1d6NQZvULX4kTNCmtSGwzyxtGTBWPP_A&s=10",
+      link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsgEnu9-qP0f1d6NQZvULX4kTNCmtSGwzyxtGTBWPP_A&s=10",
+      specs: {
+        mainCam: "200MP HPB, OIS",
+        teleCam: "50MP, Sony LYT-602",
+        ultraCam: "50MP, JN1",
+        selfieCam: "50MP, JN1",
+        chipset: "MediaTek Dimensity 9500",
+      }
+    },
+    {
+      name: "Vivo X300 FE", price: "", color: "#2563eb", img: "https://media-ik.croma.com/Croma%20Assets/Communication/Mobiles/Images/322893_0_6lYp6tTKLM.png?updatedAt=1778140249913", link: "https://media-ik.croma.com/Croma%20Assets/Communication/Mobiles/Images/322893_0_6lYp6tTKLM.png?updatedAt=1778140249913",
+      specs: {
+        mainCam: "50MP Sony IMX921, ZEISS, 1–10x digital zoom",
+        teleCam: "50MP Sony IMX882, ZEISS",
+        ultraCam: "8MP wide",
+        selfieCam: "50MP Samsung JN1",
+        video: "Up to 8K at 30fps",
+        chipset: "Snapdragon 8 Gen 5",
+        battery: "6500mAh",
+        charger: "90W",
+      }
+    },
+    {
+      name: "Vivo X300 Pro", price: "", color: "#0ea5e9",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBzI6bmvvK71vost4DzGxEecLECx5_bWGTqjA04leYHA&s=10",
+      link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBzI6bmvvK71vost4DzGxEecLECx5_bWGTqjA04leYHA&s=10",
+      specs: {
+        mainCam: "50MP Sony LYT-828, 1/1.28\", f/1.57, OIS, 24mm",
+        teleCam: "200MP HPB, 1/1.4\", f/2.67, 85mm, OIS (Zeiss APO)",
+        ultraCam: "50MP JN1, 1/2.76\", f/2.0",
+        selfieCam: "50MP JN1, f/2.0, AF",
+        chipset: "MediaTek Dimensity 9500",
+        battery: "6510mAh",
+        charger: "90W",
+      }
+    },
+    {
+      name: "iQOO 15R", price: "", color: "#84cc16",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStKPh9164DfelSi4KGwUan8P3KxlX6GYbBgcX7nbnjAA&s=10",
+      link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStKPh9164DfelSi4KGwUan8P3KxlX6GYbBgcX7nbnjAA&s=10",
+      specs: {
+        mainCam: "50MP, Sony LYT-700V",
+        ultraCam: "8MP wide",
+        ram: "LPDDR5X",
+        storage: "UFS 4",
+        chipset: "Snapdragon 8 Gen 5",
+        battery: "7600mAh",
+        charger: "100W",
+      }
+    },
+    {
+      name: "Oppo Find X9s", price: "", color: "#14b8a6",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_CnyPJg_C3Bl3tYucxPgpo1LO_7zSnYeMSdfeQhELzw&s=10",
+      link: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_CnyPJg_C3Bl3tYucxPgpo1LO_7zSnYeMSdfeQhELzw&s=10",
+      specs: {
+        mainCam: "50MP Sony LYT-700, 1/1.56\", f/1.8, OIS, 24mm",
+        teleCam: "50MP Sony LYT-600, 3x, 1/1.95\", f/2.6, OIS, 73mm",
+        ultraCam: "50MP Samsung JN5, 1/2.75\", f/2.0, AF, 15mm",
+        display: "6.59\"",
+        chipset: "MediaTek Dimensity 9500s",
+        battery: "7000mAh",
+        charger: "Wattage nahi diya gaya",
+      }
+    },
+    {
+      name: "Oppo Find X9", price: "", color: "#0d9488", img: "https://cdn1.smartprix.com/rx-i2qnbFNZ9-w420-h420/oppo-find-x9-5g.webp", link: "https://cdn1.smartprix.com/rx-i2qnbFNZ9-w420-h420/oppo-find-x9-5g.webp",
+      specs: {
+        mainCam: "50MP Sony LYT-808, OIS",
+        teleCam: "50MP Sony LYT-600, 3x telephoto",
+        ultraCam: "50MP Samsung JN5 ultrawide",
+        selfieCam: "32MP",
+        video: "Main camera: 4K at 120fps",
+        chipset: "MediaTek Dimensity 9500",
+        ram: "LPDDR5X",
+        storage: "UFS 4.1",
+      }
+    },
+  ];
+
+  // Camera specs come first, then the rest.
+  const rows = [
+    { section: "Camera specs" },
+    { key: "mainCam", label: "Main camera" },
+    { key: "teleCam", label: "Telephoto camera" },
+    { key: "ultraCam", label: "Ultrawide / wide camera" },
+    { key: "selfieCam", label: "Selfie camera" },
+    { key: "video", label: "Video recording" },
+    { key: "sensorCodes", label: "Sensor codes (as given)" },
+    { section: "Display" },
+    { key: "display", label: "Display" },
+    { section: "Performance" },
+    { key: "chipset", label: "Chipset" },
+    { key: "ram", label: "RAM type" },
+    { key: "storage", label: "Storage type" },
+    { key: "antutu", label: "AnTuTu score" },
+    { section: "Battery & charging" },
+    { key: "battery", label: "Battery" },
+    { key: "charger", label: "Charger" },
+    { section: "Price" },
+    { key: "price", label: "Price" },
+  ];
+
+  const selected = new Set(); // phone indexes ticked in their column header
+  let compareMode = false;
+
+  function visiblePhones() {
+    if (!compareMode) return phones.map((_, i) => i);
+    return [...selected].sort((a, b) => a - b);
+  }
+
+  function valueOf(phone, key) {
+    if (key === "price") return phone.price || "";
+    return (phone.specs && phone.specs[key]) || "";
+  }
+
+  function render() {
+    const idx = visiblePhones();
+
+    // Header: picture, name, source link, tick box inside each column
+    const head = document.getElementById("headRow");
+    head.innerHTML = "";
+    const corner = document.createElement("th");
+    corner.className = "corner";
+    corner.textContent = "Spec";
+    head.appendChild(corner);
+
+    idx.forEach(i => {
+      const p = phones[i];
+      const th = document.createElement("th");
+      const initials = p.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+      const wrap = document.createElement("div");
+      wrap.className = "phone-head";
+
+      // The picture itself is the hyperlink (opens the image in a new tab)
+      const pic = document.createElement("div");
+      pic.className = "pic";
+      const a = document.createElement("a");
+      a.href = p.link || p.img || "#";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.style.width = "100%";
+      a.style.height = "100%";
+      a.style.display = "flex";
+      if (p.img) {
+        const img = document.createElement("img");
+        img.src = p.img;
+        img.alt = p.name;
+        // Let the image host receive the browser's normal referrer policy; some
+        // thumbnail hosts reject requests when referrer information is removed.
+        img.loading = "eager";
+        img.decoding = "async";
+        img.onerror = () => {
+          // Keep the column layout useful if a remote thumbnail is unavailable.
+          // Clicking the image still opens its source URL in a new tab.
+          img.remove();
+          const fallback = document.createElement("span");
+          fallback.className = "pic-fallback";
+          fallback.textContent = initials;
+          fallback.setAttribute("aria-label", `${p.name} image unavailable`);
+          a.appendChild(fallback);
+        };
+        a.appendChild(img);
+      } else {
+        a.innerHTML = `<span class="pending">Image link pending</span>`;
+      }
+      pic.appendChild(a);
+      wrap.appendChild(pic);
+
+      const name = document.createElement("div");
+      name.className = "phone-name";
+      name.textContent = p.name;
+      wrap.appendChild(name);
+
+      const lbl = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = selected.has(i);
+      cb.addEventListener("change", () => {
+        cb.checked ? selected.add(i) : selected.delete(i);
+      });
+      lbl.appendChild(cb);
+      lbl.appendChild(document.createTextNode("Compare"));
+      wrap.appendChild(lbl);
+
+      th.appendChild(wrap);
+      head.appendChild(th);
+    });
+
+    // Body rows
+    const body = document.getElementById("body");
+    body.innerHTML = "";
+    rows.forEach(r => {
+      if (r.section) {
+        const tr = document.createElement("tr");
+        tr.className = "section";
+        const th = document.createElement("th");
+        th.colSpan = idx.length + 1;
+        th.textContent = r.section;
+        tr.appendChild(th);
+        body.appendChild(tr);
+        return;
+      }
+
+      const values = idx.map(i => valueOf(phones[i], r.key));
+      if (values.every(v => v === "")) return; // no visible phone has data for this row
+
+      const tr = document.createElement("tr");
+      const isDiff = compareMode && new Set(values.map(v => v || NP)).size > 1;
+      if (isDiff) tr.className = "diff";
+
+      const th = document.createElement("th");
+      th.textContent = r.label;
+      tr.appendChild(th);
+
+      values.forEach(v => {
+        const td = document.createElement("td");
+        if (v === "") {
+          td.textContent = NP;
+          td.className = "missing";
+        } else {
+          td.textContent = v;
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+
+    if (compareMode && idx.length < 2) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = idx.length + 1;
+      td.className = "empty-msg";
+      td.textContent = "Compare ke liye kam se kam 2 phones ke column mein tick karo, phir Compare dabao.";
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+  }
+
+  document.getElementById("compareBtn").addEventListener("click", () => {
+    if (selected.size < 2) {
+      alert("Compare ke liye kam se kam 2 phones ke column mein tick karo.");
+      return;
+    }
+    compareMode = true;
+    render();
+  });
+
+  document.getElementById("showAllBtn").addEventListener("click", () => {
+    compareMode = false;
+    selected.clear();
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
